@@ -21,7 +21,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>com.xkcoding.justauth</groupId>
+  <groupId>com.github.wugenshui</groupId>
   <artifactId>justauth-spring-boot-starter</artifactId>
   <version>1.4.1</version>
 
@@ -130,19 +130,24 @@
   </dependencyManagement>
 
   <build>
-    <finalName>${project.artifactId}</finalName>
     <plugins>
       <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.8.0</version>
         <configuration>
-          <target>${maven.compiler.target}</target>
-          <source>${maven.compiler.source}</source>
+          <source>8</source>
+          <target>8</target>
           <encoding>UTF-8</encoding>
-          <skip>true</skip>
         </configuration>
       </plugin>
-      <!-- Source -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <skipTests>true</skipTests>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-source-plugin</artifactId>
@@ -167,31 +172,67 @@
             <goals>
               <goal>jar</goal>
             </goals>
-            <configuration>
-              <!-- add this to disable checking -->
-              <additionalparam>-Xdoclint:none</additionalparam>
-            </configuration>
+          </execution>
+        </executions>
+        <configuration>
+          <!-- 去除javadoc校验 -->
+          <additionalJOptions>
+            <additionalJOption>-Xdoclint:none</additionalJOption>
+          </additionalJOptions>
+        </configuration>
+      </plugin>
+      <!--      自动close并release      -->
+      <!--<plugin>-->
+      <!--  <groupId>org.sonatype.plugins</groupId>-->
+      <!--  <artifactId>nexus-staging-maven-plugin</artifactId>-->
+      <!--  <version>1.6.7</version>-->
+      <!--  <extensions>true</extensions>-->
+      <!--  <configuration>-->
+      <!--    <serverId>sonatype-nexus-staging</serverId>-->
+      <!--    <nexusUrl>https://oss.sonatype.org/</nexusUrl>-->
+      <!--    <autoReleaseAfterClose>true</autoReleaseAfterClose>-->
+      <!--  </configuration>-->
+      <!--</plugin>-->
+      <!-- GPG -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-gpg-plugin</artifactId>
+        <version>1.5</version>
+        <executions>
+          <execution>
+            <phase>verify</phase>
+            <goals>
+              <goal>sign</goal>
+            </goals>
           </execution>
         </executions>
       </plugin>
+
+      <!-- 中央仓库发布插件 -->
+      <plugin>
+        <groupId>org.sonatype.central</groupId>
+        <artifactId>central-publishing-maven-plugin</artifactId>
+        <version>0.8.0</version>
+        <extensions>true</extensions>
+        <configuration>
+          <publishingServerId>sonatype-nexus-staging</publishingServerId>
+        </configuration>
+      </plugin>
     </plugins>
-    <pluginManagement>
-      <plugins>
-        <plugin>
-          <groupId>org.springframework.boot</groupId>
-          <artifactId>spring-boot-maven-plugin</artifactId>
-          <version>${spring-boot.version}</version>
-          <executions>
-            <execution>
-              <goals>
-                <goal>repackage</goal>
-              </goals>
-            </execution>
-          </executions>
-        </plugin>
-      </plugins>
-    </pluginManagement>
   </build>
+
+  <distributionManagement>
+    <repository>
+      <id>sonatype-nexus-staging</id>
+      <name>sonatype-nexus-staging</name>
+      <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+    </repository>
+    <snapshotRepository>
+      <id>sonatype-nexus-snapshots</id>
+      <name>sonatype-nexus-snapshots</name>
+      <url>https://oss.sonatype.org/content/repositories/snapshots/</url>
+    </snapshotRepository>
+  </distributionManagement>
 
   <repositories>
     <!--阿里云私服-->
@@ -213,105 +254,5 @@
       </snapshots>
     </repository>
   </repositories>
-
-  <profiles>
-    <profile>
-      <id>release</id>
-      <build>
-        <plugins>
-          <!-- GPG -->
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-gpg-plugin</artifactId>
-            <version>1.5</version>
-            <executions>
-              <execution>
-                <phase>verify</phase>
-                <goals>
-                  <goal>sign</goal>
-                </goals>
-              </execution>
-            </executions>
-          </plugin>
-        </plugins>
-      </build>
-      <distributionManagement>
-        <snapshotRepository>
-          <id>oss</id>
-          <name>Oss Release Repository</name>
-          <url>https://oss.sonatype.org/content/repositories/snapshots/</url>
-        </snapshotRepository>
-        <repository>
-          <id>oss</id>
-          <name>Oss Snapshot Repository</name>
-          <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
-        </repository>
-      </distributionManagement>
-    </profile>
-    <profile>
-      <id>nexus</id>
-      <build>
-        <plugins>
-          <!-- GPG -->
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-gpg-plugin</artifactId>
-            <version>1.5</version>
-            <executions>
-              <execution>
-                <phase>verify</phase>
-                <goals>
-                  <goal>sign</goal>
-                </goals>
-              </execution>
-            </executions>
-          </plugin>
-        </plugins>
-      </build>
-      <distributionManagement>
-        <!-- 发布版私服仓库 -->
-        <repository>
-          <id>xkcoding-nexus</id>
-          <name>xkcoding Nexus Release Repository</name>
-          <url>https://nexus.xkcoding.com/repository/maven-releases/</url>
-        </repository>
-        <!-- 快照版私服仓库 -->
-        <snapshotRepository>
-          <id>xkcoding-nexus</id>
-          <name>xkcoding Nexus Snapshot Repository</name>
-          <url>https://nexus.xkcoding.com/repository/maven-snapshots/</url>
-        </snapshotRepository>
-      </distributionManagement>
-    </profile>
-    <profile>
-      <id>github</id>
-      <build>
-        <plugins>
-          <!-- GPG -->
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-gpg-plugin</artifactId>
-            <version>1.5</version>
-            <executions>
-              <execution>
-                <phase>verify</phase>
-                <goals>
-                  <goal>sign</goal>
-                </goals>
-              </execution>
-            </executions>
-          </plugin>
-        </plugins>
-      </build>
-      <distributionManagement>
-        <!-- 发布到GitHub仓库 -->
-        <repository>
-          <id>github-xkcoding</id>
-          <name>xkcoding</name>
-          <url>https://maven.pkg.github.com/xkcoding/justauth-spring-boot-starter</url>
-        </repository>
-      </distributionManagement>
-    </profile>
-  </profiles>
 
 </project>

@@ -55,6 +55,7 @@ abstract class JustAuthStateCacheConfiguration {
         }
 
         @Bean(name = "justAuthRedisCacheTemplate")
+        @ConditionalOnMissingBean(RedisTemplate.class)
         public RedisTemplate<String, String> justAuthRedisCacheTemplate(RedisConnectionFactory redisConnectionFactory) {
             RedisTemplate<String, String> template = new RedisTemplate<>();
             template.setKeySerializer(new StringRedisSerializer());
