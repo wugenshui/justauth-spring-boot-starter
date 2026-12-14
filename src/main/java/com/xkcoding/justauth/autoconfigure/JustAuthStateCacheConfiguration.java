@@ -25,11 +25,9 @@ import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 /**
@@ -47,7 +45,7 @@ abstract class JustAuthStateCacheConfiguration {
      */
     @ConditionalOnClass(RedisTemplate.class)
     @ConditionalOnMissingBean(AuthStateCache.class)
-    @AutoConfigureBefore(RedisAutoConfiguration.class)
+    @AutoConfigureBefore(name = "org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration")
     @ConditionalOnProperty(name = "justauth.cache.type", havingValue = "redis", matchIfMissing = true)
     static class Redis {
         static {
@@ -59,7 +57,7 @@ abstract class JustAuthStateCacheConfiguration {
         public RedisTemplate<String, String> justAuthRedisCacheTemplate(RedisConnectionFactory redisConnectionFactory) {
             RedisTemplate<String, String> template = new RedisTemplate<>();
             template.setKeySerializer(new StringRedisSerializer());
-            template.setValueSerializer(new GenericJackson2JsonRedisSerializer());
+            template.setValueSerializer(new StringRedisSerializer());
             template.setConnectionFactory(redisConnectionFactory);
             return template;
         }
